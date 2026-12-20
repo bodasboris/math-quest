@@ -7,6 +7,8 @@
 <style>
 :root{font-family:system-ui,sans-serif;color:#e9f1ff;background:#101a30;color-scheme:dark}
 *{box-sizing:border-box}body{margin:0;padding:24px 16px}main{max-width:1050px;margin:auto}header{margin:0 0 24px}h1{margin:0 0 4px;font-size:2rem}h2{margin-top:0}h3{margin-top:0}.card{background:#1c2b48;border:1px solid #354867;border-radius:20px;padding:clamp(16px,3vw,28px)}button{font:inherit;cursor:pointer;border-radius:12px;padding:12px 16px;border:1px solid #597398;background:#283e62;color:white}button:hover:not(:disabled){background:#395782}button:focus-visible{outline:3px solid #8fbaff;outline-offset:3px}button:disabled{cursor:default;opacity:.9}.option{display:block;width:100%;text-align:left;margin:9px 0;min-height:48px}.primary{background:#5479ef;border:1px solid #7594ff;font-weight:700}.good{border:2px solid #52d8a1;background:#164a42}.bad{border:2px solid #ff8e91;background:#522e42}.bar{background:#344967;height:9px;border-radius:10px;overflow:hidden;margin:12px 0 20px}.bar div{background:#52d8a1;height:100%;transition:width .2s}.muted{color:#b5c5dc}.stats{display:flex;gap:12px;flex-wrap:wrap;margin:16px 0}.stats div{flex:1;min-width:105px;background:#263b5b;padding:14px;border-radius:12px;text-align:center}.question{font-size:clamp(1.2rem,2.5vw,1.5rem);font-weight:650;line-height:1.4;margin:10px 0 20px}.row{display:flex;gap:12px;align-items:center;flex-wrap:wrap}.top{justify-content:space-between}.score{font-weight:700;font-size:1.07rem;font-variant-numeric:tabular-nums}.exit{background:transparent;font-size:.9rem;color:#d3dff2}.workspace{display:grid;grid-template-columns:minmax(0,1fr);gap:22px}.workspace.with-side{grid-template-columns:minmax(0,1.3fr) minmax(0,1fr)}.side{display:flex;flex-direction:column;gap:14px}.diagram,.solution{background:#14223a;border:1px solid #405677;border-radius:14px;padding:16px}.diagram svg{display:block;width:100%;height:auto;max-height:300px}.diagram p{font-size:.78rem;margin:8px 0 0;text-align:center}.solution h3{color:#ffd49b;margin-bottom:8px}.solution ol{padding-left:20px;margin-bottom:0;line-height:1.5}.solution li+li{margin-top:9px}.success{color:#79e7b5;font-weight:650}.error{color:#ffb5b5;font-weight:650}.review{border-top:1px solid #405677;padding:16px 0}.review .diagram{max-width:420px}.review .solution{margin-top:8px}.hint{margin-top:12px;line-height:1.5}.actions{margin-top:20px}.footnote{font-size:.85rem;color:#b5c5dc}.label{color:#a5c5ff;text-transform:uppercase;font-size:.77rem;font-weight:700;letter-spacing:.07em}.status{min-height:24px}.exit-confirm{padding:16px;background:#14223a;border-radius:12px;border:1px solid #597398;margin-bottom:18px} @media(max-width:680px){.workspace.with-side{grid-template-columns:1fr}.side{grid-row:auto}.diagram{order:-1}.workspace.has-geometry .side{grid-row:1}.workspace.has-geometry .side:has(.solution){grid-row:auto}.top{align-items:center}.exit{padding:8px 10px}.option{margin:7px 0}.card{padding:16px}.diagram svg{max-height:210px}}
+
+.metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:14px;margin:20px 0}.metric{background:#14223a;border:1px solid #405677;border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:7px}.metric strong{font-size:1.15rem}.dash-card{background:#14223a;border:1px solid #405677;border-radius:16px;margin:18px 0;padding:clamp(14px,2vw,20px)}.table-wrap{overflow:auto}table{border-collapse:collapse;width:100%;font-size:.89rem}th,td{padding:10px;text-align:left;border-bottom:1px solid #354867;white-space:nowrap}th{color:#a5c5ff}.trend-bars{display:flex;gap:8px;align-items:end;overflow-x:auto;padding:10px 2px}.trend-col{flex:1;min-width:44px;display:flex;flex-direction:column;gap:6px;align-items:center}.trend-col b{font-size:.9rem}.trend-track{height:125px;width:100%;max-width:60px;background:#263b5b;border-radius:7px;display:flex;align-items:end;overflow:hidden}.trend-fill{background:#52d8a1;width:100%;border-radius:7px 7px 0 0}.trend-col small{color:#b5c5dc}.plan-item{display:flex;justify-content:space-between;align-items:center;gap:12px;border-bottom:1px solid #354867;padding:12px 0}.plan-item p{margin:5px 0;font-size:.9rem}.skill-row{margin-bottom:12px}.skill-row .bar{margin:6px 0 12px}.skill-row .bar div{background:#76a7ff}.login-form{display:grid;gap:14px;max-width:420px;margin:24px auto}.login-form input,select{padding:12px;border-radius:10px;border:1px solid #597398;background:#16243c;color:white;font:inherit}.login-form input:focus-visible,select:focus-visible{outline:2px solid #8fbaff}.login-form .error{margin:0}.login-form .primary{width:100%} @media(max-width:680px){.metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.metric strong{font-size:1rem}.plan-item{flex-wrap:wrap}.skill-row .row{gap:4px}table{font-size:.8rem}}
 </style>
 </head>
 <body>
@@ -100,15 +102,21 @@ const tiers=[
 ()=>{let fee=rand(2,8),rate=pick([1.5,2,2.5,3,3.5]),x=rand(4,16),total=fee+rate*x;return nq('Linear models','A taxi charges $'+fee+' plus $'+rate.toFixed(2)+' per mile. What distance costs $'+total.toFixed(2)+'?',x,[x+fee,x-1,total/rate],'Subtract the fixed fee before dividing by the rate.', ['Let m be miles: '+fee+' + '+rate+'m = '+total+'.','Subtract '+fee+': '+rate+'m = '+fmt(total-fee)+'.','Divide by '+rate+': m = '+x+' miles.'])},
 ()=>{let a=rand(1,7),b=rand(1,7),x=rand(3,12),n=2*(x-a)+3*(x+b),rhs=frac(n,6);return nq('Challenge','Solve (x − '+a+')/3 + (x + '+b+')/2 = '+rhs+'.',x,[x+1,x-2,n],'Multiply both sides by 6 to clear denominators.', ['2(x − '+a+') + 3(x + '+b+') = '+n+'.','Expand and combine: 5x'+signed(3*b-2*a)+' = '+n+'.','Subtract the constant: 5x = '+5*x+'.','Divide by 5: x = '+x+'.'])}
 ]];
-const key='mathquest-history-v1',recentKey='mathquest-recent-v2';
+const skillSpecs=[
+[['ratios','Ratios','Use a scale factor'],['percent','Discounts','Calculate percent of the original value'],['integers','Signed integers','Practice negative numbers and order of operations'],['expressions','Distributive property','Distribute and combine like terms'],['linear-basic','Linear equations','Isolate the variable'],['proportions','Rates and proportions','Find unit rates'],['prob-basic','Simple probability','Count favorable and total outcomes'],['angles','Triangle angles','Use the 180° angle sum'],['ineq-positive','Positive inequalities','Solve without changing the inequality sign'],['fractions','Fraction arithmetic','Find a common denominator']],
+[['slope','Slope','Find rise divided by run'],['powers','Exponent products','Add and subtract exponents'],['linear-distribute','Multi-step equations','Distribute, simplify and isolate x'],['function-values','Evaluate functions','Substitute input values'],['pythagoras','Pythagorean theorem','Find a missing right-triangle side'],['systems-basic','Systems: elimination','Add equations to eliminate a variable'],['roots','Square roots','Compare perfect squares'],['percent-change','Percentage change','Divide change by initial value'],['line-form','Slope-intercept form','Identify m and b'],['volume','Cylinder volume','Multiply circular base area by height']],
+[['scientific','Scientific notation','Convert between notation and decimals'],['power-power','Power of a power','Multiply and subtract exponents'],['systems-multi','Systems: multiple coefficients','Eliminate a variable, then substitute'],['reflection','Coordinate reflections','Change the correct coordinate sign'],['ineq-negative','Negative inequalities','Reverse the sign when dividing by a negative'],['function-rule','Function definition','Identify repeated inputs with different outputs'],['similarity','Similar triangles','Find corresponding sides with a scale factor'],['prob-conditional','Probability without replacement','Update outcome counts after a draw'],['linear-models','Linear word problems','Build a fixed-fee plus rate equation'],['fraction-equations','Equations with fractions','Clear denominators before solving']]
+];
+const SKILLS=skillSpecs.flatMap((tier,level)=>tier.map(([id,name,focus],i)=>({id,name,focus,level,gen:tiers[level][i]})));
+const recentKey='mathquest-recent-v3';
 function load(key,fallback){try{return JSON.parse(localStorage.getItem(key)||'null')??fallback}catch{return fallback}}
 function write(key,value){try{localStorage.setItem(key,JSON.stringify(value))}catch{}}
 const signature=q=>q.prompt.startsWith('Which set of ordered pairs')?q.prompt+' '+q.answer:q.prompt;
 function makeRound(previous=[]){
  let used=new Set(previous),current=new Set();
- return tiers.flatMap((tier,level)=>shuffle(tier.map(gen=>{
+ return tiers.flatMap((tier,level)=>shuffle(tier.map((gen,idx)=>{
   let item,tries=0;do{item=gen();tries++}while((used.has(signature(item))||current.has(signature(item)))&&tries<150);
-  current.add(signature(item));return {...item,level};
+  current.add(signature(item));return {...item,level,skillId:skillSpecs[level][idx][0]};
  })));
 }
 const app=document.getElementById('app');let state={mode:'home'};
@@ -117,25 +125,21 @@ const btn=(label,fn,cls='')=>{let b=el('button',label,cls);b.type='button';b.onc
 const clear=()=>app.replaceChildren();
 const countCorrect=()=>state.answers.filter(a=>a.correct).length;
 const levels=['Foundation','Explorer','Master'];
-function home(){
- state.mode='home';clear();app.append(el('h2','Welcome to the Algebra Gateway'),el('p','30 fresh questions each round, across three levels. Unofficial practice for seventh- and eighth-grade math.','muted'));
- let stats=el('div','','stats');['🟢 Foundation','🔵 Explorer','🟣 Master'].forEach(s=>stats.append(el('div',s)));app.append(stats);
- app.append(el('p','Practice: hints, live score and worked solutions. Exam: no hints or solutions until the end; the live score can be hidden.','muted'));
- let controls=el('div','','row actions');controls.append(btn('🎮 Start practice',()=>start(false,true),'primary'),btn('⏱ Start exam simulation',()=>start(true,scoreToggle.checked)));
- let label=el('label','','row footnote'),scoreToggle=document.createElement('input');scoreToggle.type='checkbox';scoreToggle.checked=true;label.append(scoreToggle,document.createTextNode('Show live score during exam'));app.append(controls,label);
- let h=load(key,[]);if(h.length){app.append(el('h3','Previous attempts','actions'));h.slice(-5).reverse().forEach(r=>app.append(el('p',r.date+': '+r.correct+'/'+(r.total??30)+' correct ('+r.mode+(r.partial?', ended early':'')+')','muted')))}
-}
-function start(exam,showScore){
- const qs=makeRound(load(recentKey,[]));write(recentKey,qs.map(signature));
- state={mode:'play',i:0,answers:[],hint:false,exam,showScore,started:Date.now(),qs,confirmExit:false};question();
+function home(){MQCloud.studentHome()}
+function start(exam,showScore,drill=null){
+ let qs;
+ if(drill){let skill=SKILLS.find(s=>s.id===drill);if(!skill)return;let seen=new Set();qs=[];while(qs.length<8){let z=skill.gen();if(seen.has(signature(z)))continue;seen.add(signature(z));qs.push({...z,level:skill.level,skillId:skill.id})}}
+ else{qs=makeRound(load(recentKey,[]));write(recentKey,qs.map(signature))}
+ state={mode:'play',i:0,answers:[],hint:false,exam,showScore,started:Date.now(),qs,confirmExit:false,drill};
+ MQCloud.startAttempt();question();
 }
 function drawDiagram(q){let d=el('div','','diagram');d.innerHTML=q.diagram;d.append(el('p','Diagram for reference; measurements may not be to scale.','muted'));return d}
 function solution(q){let d=el('div','','solution');d.append(el('h3','Solution steps'));let ol=el('ol');q.steps.forEach(s=>ol.append(el('li',s)));d.append(ol);return d}
 function question(){
  clear();let {i,qs,exam}=state,q=qs[i],a=state.answers[i];
- let top=el('div','','row top');top.append(el('div',(exam?'Exam':'Practice')+' • '+(i+1)+' of '+qs.length+(state.showScore?' ('+countCorrect()+' correct)':'') ,'score'),btn('End & return home',()=>{state.confirmExit=true;question()},'exit'));app.append(top);
+ let top=el('div','','row top');top.append(el('div',(state.drill?'Skill practice':exam?'Exam':'Practice')+' • '+(i+1)+' of '+qs.length+(state.showScore?' ('+countCorrect()+' correct)':'') ,'score'),btn('End & return home',()=>{state.confirmExit=true;question()},'exit'));app.append(top);
  let bar=el('div','','bar'),fill=el('div');fill.style.width=state.answers.length/qs.length*100+'%';bar.append(fill);app.append(bar);
- if(state.confirmExit){let box=el('div','','exit-confirm');box.append(el('strong','End this session?'),el('p','Your completed answers will be saved as an incomplete attempt.','muted'));let row=el('div','','row');row.append(btn('End session',()=>{if(state.answers.length)saveAttempt(true);home()},'primary'),btn('Keep playing',()=>{state.confirmExit=false;question()}));box.append(row);app.append(box)}
+ if(state.confirmExit){let box=el('div','','exit-confirm');box.append(el('strong','End this session?'),el('p','Your completed answers will be synced as an incomplete attempt.','muted'));let row=el('div','','row');row.append(btn('End session',()=>{MQCloud.finishAttempt('ended_early');home()},'primary'),btn('Keep playing',()=>{state.confirmExit=false;question()}));box.append(row);app.append(box)}
  const showSteps=!!(a&&!a.correct&&!exam),withSide=!!q.diagram||showSteps;
  let work=el('div','','workspace'+(withSide?' with-side':'')+(q.diagram?' has-geometry':'')),left=el('div');left.append(el('div',levels[q.level]+' · '+q.topic,'label'),el('div',q.prompt,'question'));
  q.options.forEach((v,j)=>{let b=btn('ABCD'[j]+'. '+v,()=>choose(j),'option');if(a){b.disabled=true;if(!exam){if(j===q.correct)b.classList.add('good');else if(j===a.choice)b.classList.add('bad')}if(j===a.choice)b.style.fontWeight='bold'}left.append(b)});
@@ -143,24 +147,25 @@ function question(){
  else if(!exam){left.append(btn(state.hint?'💡 '+q.hint:'💡 Show hint (reduces XP)',()=>{state.hint=true;question()},'hint'))}
  work.append(left);
  if(withSide){let side=el('aside','','side');if(q.diagram)side.append(drawDiagram(q));if(showSteps)side.append(solution(q));work.append(side)}
- app.append(work);
+ app.append(work);MQCloud.renderSyncBar();
 }
-function choose(choice){if(state.answers[state.i]||state.confirmExit)return;let q=state.qs[state.i];state.answers.push({choice,correct:choice===q.correct,hint:state.hint});if(state.exam)next();else question()}
-function next(){state.i++;state.hint=false;state.confirmExit=false;state.i>=state.qs.length?finish():question()}
-function saveAttempt(partial){let h=load(key,[]);h.push({date:new Date().toLocaleDateString(),correct:countCorrect(),total:state.answers.length,mode:state.exam?'Exam':'Practice',partial});write(key,h.slice(-30))}
-function finish(){state.mode='result';saveAttempt(false);result()}
+function choose(choice){if(state.answers[state.i]||state.confirmExit)return;let q=state.qs[state.i];MQCloud.recordAnswer(q,choice);state.answers.push({choice,correct:choice===q.correct,hint:state.hint});if(state.exam)next();else question()}
+function next(){state.i++;state.questionStarted=Date.now();state.hint=false;state.confirmExit=false;state.i>=state.qs.length?finish():question()}
+function finish(){state.mode='result';MQCloud.finishAttempt('completed');result()}
 function result(){
  clear();let correct=countCorrect(),xp=state.answers.reduce((n,a)=>n+(a.correct?(a.hint?5:10):0),0);
- app.append(el('h2',correct>=26?'🏆 Excellent mission!':correct>=20?'🌟 Strong progress!':'🧭 Keep exploring!'),el('div',correct+'/'+state.qs.length+' correct • '+xp+' XP • '+Math.max(0,Math.round((Date.now()-state.started)/60000))+' minutes','question'),el('p','This is an informal practice result, not an official or validated placement prediction.','muted'));
+ app.append(el('h2',correct/state.qs.length>=.86?'🏆 Excellent mission!':correct/state.qs.length>=.66?'🌟 Strong progress!':'🧭 Keep exploring!'),el('div',correct+'/'+state.qs.length+' correct • '+xp+' XP • '+Math.max(0,Math.round((Date.now()-state.started)/60000))+' minutes','question'),el('p','This is an informal practice result, not an official or validated placement prediction.','muted'));
  let missed=[...new Set(state.answers.map((a,i)=>a.correct?null:state.qs[i].topic).filter(Boolean))];app.append(el('h3','Topics to review'),el('p',missed.join(' • ')||'None!'));
- let row=el('div','','row');row.append(btn('Review answers',review),btn('Back to start',home,'primary'));app.append(row)
+ let row=el('div','','row');row.append(btn('Review answers',review),btn('Back to start',home),btn('View learning plan',()=>MQCloud.dashboard(),'primary'));app.append(row);MQCloud.renderSyncBar()
 }
 function review(){
  clear();app.append(el('h2','Answer review'),btn('Back to start',home,'exit'));
  state.answers.forEach((a,i)=>{let q=state.qs[i],d=el('div','','review');d.append(el('strong',(i+1)+'. '+q.topic+' '+(a.correct?'✓':'✗'),a.correct?'success':'error'),el('p',q.prompt),el('p','Your answer: '+q.options[a.choice]),el('p','Correct answer: '+q.answer,'muted'));if(q.diagram)d.append(drawDiagram(q));d.append(solution(q));app.append(d)});
  app.append(btn('Back to results',result,'primary'),document.createTextNode(' '),btn('Back to start',home))
 }
-home();
 </script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.js"></script>
+<script src="cloud-config.js"></script>
+<script src="cloud.js"></script>
 </body>
 </html>

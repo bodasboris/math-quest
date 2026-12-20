@@ -38,6 +38,8 @@ create table public.mq_attempts (
  status text not null default 'in_progress' check(status in ('in_progress','completed','ended_early')),
  check(skill_id is null or char_length(skill_id)<=40)
 );
+create index mq_parent_links_student_idx on public.mq_parent_links(student_id);
+create index mq_attempts_session_idx on public.mq_attempts(session_id);
 create index mq_attempts_student_idx on public.mq_attempts(student_id,started_at desc);
 create table public.mq_answers (
  attempt_id uuid not null references public.mq_attempts(id) on delete cascade,
@@ -74,7 +76,7 @@ alter table public.mq_parent_links enable row level security;
 alter table public.mq_sessions enable row level security;
 alter table public.mq_attempts enable row level security;
 alter table public.mq_answers enable row level security;
-revoke all on public.mq_profiles,public.mq_parent_links,public.mq_sessions,public.mq_attempts,public.mq_answers from anon,authenticated;
+revoke all on public.mq_profiles,public.mq_parent_links,public.mq_sessions,public.mq_attempts,public.mq_answers from public,anon,authenticated;
 grant select on public.mq_profiles,public.mq_parent_links,public.mq_sessions,public.mq_attempts,public.mq_answers to authenticated;
 grant insert(id,student_id,entry_kind,device) on public.mq_sessions to authenticated;
 grant insert(id,student_id,session_id,mode,question_count,skill_id) on public.mq_attempts to authenticated;
@@ -91,7 +93,7 @@ create policy answer_create on public.mq_answers for insert to authenticated wit
 
 -- Server timestamps and capped client-reported active time. Retry-safe heartbeat sequence.
 alter table public.mq_sessions add column heartbeat_seq integer not null default 0 check(heartbeat_seq>=0);
-create function public.mq_heartbeat(sid uuid, seq integer, seconds integer, closing boolean default false) returns void language plpgsql security definer set search_path='' as $$
+create function mathquest_private.mq_heartbeat(sid uuid, seq integer, seconds integer, closing boolean default false) returns void language plpgsql security definer set search_path='' as $$
 begin
  update public.mq_sessions s
  set active_seconds=s.active_seconds+least(greatest(seconds,0),30,greatest(0, floor(extract(epoch from (now()-s.last_seen_at)))::integer+2)),
@@ -99,13 +101,23 @@ begin
  where s.id=sid and s.student_id=(select auth.uid()) and mathquest_private.is_student() and seq>s.heartbeat_seq and s.closed_at is null;
 end;
 $$;
-create function public.mq_finish_attempt(aid uuid, final_status text) returns void language plpgsql security definer set search_path='' as $$
+create function mathquest_private.mq_finish_attempt(aid uuid, final_status text) returns void language plpgsql security definer set search_path='' as $$
 begin
  if final_status not in ('completed','ended_early') then raise exception 'Invalid status'; end if;
  update public.mq_attempts a set status=final_status, completed_at=now()
  where a.id=aid and a.student_id=(select auth.uid()) and mathquest_private.is_student() and a.status='in_progress'
  and (final_status='ended_early' or a.question_count=(select count(*) from public.mq_answers r where r.attempt_id=a.id));
 end;
+$$;
+revoke all on function mathquest_private.mq_heartbeat(uuid,integer,integer,boolean) from public,anon;
+revoke all on function mathquest_private.mq_finish_attempt(uuid,text) from public,anon;
+grant execute on function mathquest_private.mq_heartbeat(uuid,integer,integer,boolean) to authenticated;
+grant execute on function mathquest_private.mq_finish_attempt(uuid,text) to authenticated;
+create function public.mq_heartbeat(sid uuid, seq integer, seconds integer, closing boolean default false) returns void language sql security invoker set search_path='' as $$
+ select mathquest_private.mq_heartbeat(sid,seq,seconds,closing)
+$$;
+create function public.mq_finish_attempt(aid uuid, final_status text) returns void language sql security invoker set search_path='' as $$
+ select mathquest_private.mq_finish_attempt(aid,final_status)
 $$;
 revoke all on function public.mq_heartbeat(uuid,integer,integer,boolean) from public,anon;
 revoke all on function public.mq_finish_attempt(uuid,text) from public,anon;

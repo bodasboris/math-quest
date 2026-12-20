@@ -1,44 +1,166 @@
-<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Math Quest — Algebra Gateway</title><style>
-:root{font-family:system-ui,sans-serif;color:#e9f1ff;background:#101a30}body{margin:0;padding:20px}main{max-width:720px;margin:auto}.card{background:#1c2b48;border:1px solid #354867;border-radius:20px;padding:24px;margin:18px 0}button{font:inherit;cursor:pointer;border-radius:12px;padding:13px;border:1px solid #597398;background:#283e62;color:white}button:hover{background:#395782}button:disabled{cursor:default;opacity:.75}.option{display:block;width:100%;text-align:left;margin:9px 0}.primary{background:#5479ef;border:0;font-weight:700}.good{border:2px solid #52d8a1}.bad{border:2px solid #ff8e91}.bar{background:#344967;height:9px;border-radius:10px;overflow:hidden}.bar div{background:#52d8a1;height:100%}.muted{color:#b5c5dc}h1{margin-bottom:4px}.stats{display:flex;gap:12px;flex-wrap:wrap}.stats div{flex:1;background:#263b5b;padding:14px;border-radius:12px;text-align:center}small{color:#b5c5dc}label{display:block;margin:10px 0}input{padding:9px;border-radius:8px;border:1px solid #678;background:#101a30;color:white} .question{font-size:1.45rem;font-weight:650} .review{border-top:1px solid #445;padding:12px 0}</style>
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Math Quest — Algebra Gateway</title>
+<style>
+:root{font-family:system-ui,sans-serif;color:#e9f1ff;background:#101a30;color-scheme:dark}
+*{box-sizing:border-box}body{margin:0;padding:24px 16px}main{max-width:1050px;margin:auto}header{margin:0 0 24px}h1{margin:0 0 4px;font-size:2rem}h2{margin-top:0}h3{margin-top:0}.card{background:#1c2b48;border:1px solid #354867;border-radius:20px;padding:clamp(16px,3vw,28px)}button{font:inherit;cursor:pointer;border-radius:12px;padding:12px 16px;border:1px solid #597398;background:#283e62;color:white}button:hover:not(:disabled){background:#395782}button:focus-visible{outline:3px solid #8fbaff;outline-offset:3px}button:disabled{cursor:default;opacity:.9}.option{display:block;width:100%;text-align:left;margin:9px 0;min-height:48px}.primary{background:#5479ef;border:1px solid #7594ff;font-weight:700}.good{border:2px solid #52d8a1;background:#164a42}.bad{border:2px solid #ff8e91;background:#522e42}.bar{background:#344967;height:9px;border-radius:10px;overflow:hidden;margin:12px 0 20px}.bar div{background:#52d8a1;height:100%;transition:width .2s}.muted{color:#b5c5dc}.stats{display:flex;gap:12px;flex-wrap:wrap;margin:16px 0}.stats div{flex:1;min-width:105px;background:#263b5b;padding:14px;border-radius:12px;text-align:center}.question{font-size:clamp(1.2rem,2.5vw,1.5rem);font-weight:650;line-height:1.4;margin:10px 0 20px}.row{display:flex;gap:12px;align-items:center;flex-wrap:wrap}.top{justify-content:space-between}.score{font-weight:700;font-size:1.07rem;font-variant-numeric:tabular-nums}.exit{background:transparent;font-size:.9rem;color:#d3dff2}.workspace{display:grid;grid-template-columns:minmax(0,1fr);gap:22px}.workspace.with-side{grid-template-columns:minmax(0,1.3fr) minmax(0,1fr)}.side{display:flex;flex-direction:column;gap:14px}.diagram,.solution{background:#14223a;border:1px solid #405677;border-radius:14px;padding:16px}.diagram svg{display:block;width:100%;height:auto;max-height:300px}.diagram p{font-size:.78rem;margin:8px 0 0;text-align:center}.solution h3{color:#ffd49b;margin-bottom:8px}.solution ol{padding-left:20px;margin-bottom:0;line-height:1.5}.solution li+li{margin-top:9px}.success{color:#79e7b5;font-weight:650}.error{color:#ffb5b5;font-weight:650}.review{border-top:1px solid #405677;padding:16px 0}.review .diagram{max-width:420px}.review .solution{margin-top:8px}.hint{margin-top:12px;line-height:1.5}.actions{margin-top:20px}.footnote{font-size:.85rem;color:#b5c5dc}.label{color:#a5c5ff;text-transform:uppercase;font-size:.77rem;font-weight:700;letter-spacing:.07em}.status{min-height:24px}.exit-confirm{padding:16px;background:#14223a;border-radius:12px;border:1px solid #597398;margin-bottom:18px} @media(max-width:680px){.workspace.with-side{grid-template-columns:1fr}.side{grid-row:auto}.diagram{order:-1}.workspace.has-geometry .side{grid-row:1}.workspace.has-geometry .side:has(.solution){grid-row:auto}.top{align-items:center}.exit{padding:8px 10px}.option{margin:7px 0}.card{padding:16px}.diagram svg{max-height:210px}}
+</style>
+</head>
+<body>
 <main><header><h1>🚀 Math Quest</h1><div class="muted">Road to Algebra I • Grade 7–8 math practice</div></header><section class="card" id="app"></section></main>
 <script>
-const bank=[
-["Ratios","3 cups of flour make 8 servings. How many cups make 20 servings?",["6","7.5","8","9"],1,"Multiply 3 by 20/8.","7.5 cups."],
-["Percent","A $120 jacket is discounted 25%. What is its sale price?",["$80","$90","$95","$100"],1,"Find 75% of 120.","$90."],
-["Integers","Calculate −7 + 3(−4).",["−40","−19","−5","19"],1,"Multiply before adding.","−19."],
-["Expressions","Simplify 4(2x−3)−3x.",["5x−12","11x−12","5x+12","8x−15"],0,"Distribute first.","5x−12."],
-["Equations","Solve 5x−7=3x+11.",["2","7","9","18"],2,"Collect x terms.","x=9."],
-["Proportions","A car travels 150 miles in 2.5 hours. How far in 4 hours?",["200","225","240","250"],2,"Find miles per hour.","240 miles."],
-["Probability","A bag has 3 red and 5 blue marbles. Probability of red?",["3/5","3/8","5/8","1/3"],1,"Count all marbles.","3/8."],
-["Geometry","A triangle has angles 35° and 65°. Find the third.",["70°","75°","80°","90°"],2,"Angles total 180°.","80°."],
-["Inequalities","Solve 3x+4<19.",["x<5","x>5","x<7","x>7"],0,"Subtract 4, then divide by 3.","x<5."],
-["Rational numbers","Compute 3/4 − 5/6.",["1/12","−1/12","−2/3","1/6"],1,"Use denominator 12.","−1/12."],
-["Slope","Find the slope through (2,3) and (6,11).",["1","2","3","4"],1,"Rise divided by run.","(11−3)/(6−2)=2."],
-["Exponents","Simplify 2³ × 2⁵ ÷ 2⁴.",["8","12","16","32"],2,"Add then subtract exponents.","2⁴=16."],
-["Equations","Solve 3(2x−5)=4x+9.",["6","9","12","15"],2,"Distribute and collect terms.","x=12."],
-["Functions","If y=3x−2, what is y when x=−4?",["−14","−10","10","14"],0,"Substitute −4.","−14."],
-["Pythagoras","A right triangle has legs 9 and 12. Hypotenuse?",["13","14","15","21"],2,"Use a²+b²=c².","15."],
-["Systems","Solve x+y=11 and x−y=3. What is x?",["4","7","8","14"],1,"Add the equations.","x=7."],
-["Roots","Between which consecutive integers is √50?",["5 and 6","6 and 7","7 and 8","8 and 9"],2,"Compare 49 and 64.","7 and 8."],
-["Percent change","A price rises from $80 to $100. Percentage increase?",["20%","25%","30%","40%"],1,"Divide the increase by the original.","25%."],
-["Linear equations","Which equation has slope −2 and y-intercept 5?",["y=5x−2","y=−2x+5","y=2x+5","y=−5x+2"],1,"Use y=mx+b.","y=−2x+5."],
-["Volume","A cylinder has radius 3 and height 4. Volume in terms of π?",["12π","24π","36π","48π"],2,"V=πr²h.","36π."],
-["Scientific notation","Write 0.00045 in scientific notation.",["4.5×10⁻³","4.5×10⁻⁴","45×10⁻⁴","4.5×10⁴"],1,"Move the decimal four places.","4.5×10⁻⁴."],
-["Exponents","Simplify (3²)³ ÷ 3⁴.",["3","9","27","81"],1,"Multiply powers, then subtract.","3²=9."],
-["Systems","Solve 2x+y=13 and x−y=2. What is y?",["2","3","4","5"],1,"Add equations to find x.","x=5, y=3."],
-["Transformations","Reflect (−3,4) across the y-axis.",["(−3,−4)","(3,−4)","(3,4)","(4,−3)"],2,"Change the sign of x.","(3,4)."],
-["Inequalities","Solve −2x+6≥14.",["x≥4","x≤−4","x≥−4","x≤4"],1,"Reverse the sign dividing by a negative.","x≤−4."],
-["Functions","Which set of ordered pairs is NOT a function?",["(1,2),(2,3)","(1,2),(1,4)","(2,5),(3,5)","(0,1),(1,0)"],1,"One input cannot have two outputs.","Input 1 has two outputs."],
-["Geometry","Similar triangles have corresponding sides 6 and 9. If another smaller side is 8, larger side?",["10","11","12","14"],2,"Scale factor is 9/6.","12."],
-["Probability","A bag has 4 red and 6 blue balls. Draw twice without replacement. Probability both red?",["2/15","4/25","1/6","3/10"],0,"Multiply 4/10 by 3/9.","2/15."],
-["Linear models","A taxi charges $4 plus $2.50 per mile. What distance costs $21.50?",["6","7","8","9"],1,"Subtract 4 then divide by 2.5.","7 miles."],
-["Challenge","Solve (x−2)/3 + (x+1)/2 = 6.",["7","7.4","8","9"],1,"Multiply both sides by 6.","2x−4+3x+3=36, so x=7.4."]
-];
-const app=document.getElementById('app');let state={mode:'home',i:0,answers:[],hint:false,exam:false,started:0};const key='mathquest-history-v1';function history(){try{return JSON.parse(localStorage.getItem(key)||'[]')}catch{return []}}function save(r){try{localStorage.setItem(key,JSON.stringify([...history(),r].slice(-30)))}catch{}}function btn(label,fn,cls=''){let b=document.createElement('button');b.textContent=label;b.className=cls;b.onclick=fn;return b}function el(tag,text,cls){let x=document.createElement(tag);x.textContent=text;if(cls)x.className=cls;return x}function clear(){app.replaceChildren()}function home(){clear();app.append(el('h2','Welcome to the Algebra Gateway'),el('p','Complete 30 challenges across three levels. This is unofficial practice, not Fisher Middle School’s actual placement exam.','muted'));let stats=el('div','','stats');stats.append(el('div','🟢 Foundation'),el('div','🔵 Explorer'),el('div','🟣 Master'));app.append(stats,el('p','Practice mode includes hints and explanations. Exam mode has no hints or immediate feedback.'));app.append(btn('🎮 Start practice',()=>start(false),'primary'),document.createTextNode(' '),btn('⏱ Start exam simulation',()=>start(true)));let h=history();if(h.length){app.append(el('h3','Previous attempts'));h.slice(-5).reverse().forEach(x=>app.append(el('p',`${x.date}: ${x.correct}/30 correct (${x.mode})`,'muted')))}}
-function start(exam){state={mode:'play',i:0,answers:[],hint:false,exam,started:Date.now()};question()}
-function question(){clear();let i=state.i,q=bank[i],a=state.answers[i];app.append(el('p',`${state.exam?'⏱ Exam':'🎮 Practice'} • ${i+1} of 30 • ${i<10?'Foundation':i<20?'Explorer':'Master'}`,'muted'));let bar=el('div','','bar');let fill=el('div');fill.style.width=(i/30*100)+'%';bar.append(fill);app.append(bar,el('p',q[0],'muted'),el('div',q[1],'question'));q[2].forEach((v,j)=>{let b=btn(`${'ABCD'[j]}. ${v}`,()=>choose(j),'option');if(a){b.disabled=true;if(!state.exam){if(j===q[3])b.classList.add('good');else if(j===a.choice)b.classList.add('bad')}if(j===a.choice)b.style.fontWeight='bold'}app.append(b)});if(a){if(!state.exam)app.append(el('p',`${a.correct?'✅ Correct!':'❌ Not quite.'} ${q[5]}`));app.append(btn(i===29?'Finish mission 🏆':'Next →',()=>{state.i++;state.hint=false;state.i===30?finish():question()},'primary'))}else if(!state.exam)app.append(btn(state.hint?'💡 '+q[4]:'💡 Show hint (reduces XP)',()=>{state.hint=true;question()}))}
-function choose(choice){if(state.answers[state.i])return;let q=bank[state.i];state.answers.push({choice,correct:choice===q[3],hint:state.hint});if(state.exam){state.i++;state.i===30?finish():question()}else question()}
-function finish(){state.mode='result';let correct=state.answers.filter(a=>a.correct).length;let xp=state.answers.reduce((n,a)=>n+(a.correct?(a.hint?5:10):0),0);let r={date:new Date().toLocaleDateString(),correct,mode:state.exam?'Exam':'Practice'};save(r);result(correct,xp)}
-function result(correct,xp){clear();app.append(el('h2',correct>=26?'🏆 Excellent mission!':correct>=20?'🌟 Strong progress!':'🧭 Keep exploring!'),el('div',`${correct}/30 correct • ${xp} XP • ${Math.round((Date.now()-state.started)/60000)} minutes`,'question'));app.append(el('p','This is an informal practice result, not an official or validated placement prediction.','muted'));let missed=[...new Set(state.answers.map((a,i)=>a.correct?null:bank[i][0]).filter(Boolean))];app.append(el('h3','Topics to review'),el('p',missed.join(' • ')||'None!'));app.append(btn('Review answers',review),document.createTextNode(' '),btn('Play again',home,'primary'))}
-function review(){clear();app.append(el('h2','Answer review'));state.answers.forEach((a,i)=>{let q=bank[i],d=el('div','','review');d.append(el('strong',`${i+1}. ${q[0]} ${a.correct?'✓':'✗'}`),el('p',q[1]),el('p','Your answer: '+q[2][a.choice]),el('p','Correct answer: '+q[2][q[3]]+'. '+q[5],'muted'));app.append(d)});app.append(btn('Back to home',home,'primary'))}home();
-</script></html>
+'use strict';
+const rand=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const pick=a=>a[rand(0,a.length-1)];
+const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){let j=rand(0,i);[a[i],a[j]]=[a[j],a[i]]}return a};
+const fmt=n=>String(Number(n.toFixed(6))).replace('-', '−');
+const gcd=(a,b)=>b?gcd(b,a%b):Math.abs(a);
+const frac=(a,b)=>{let g=gcd(a,b);return b/g===1?fmt(a/g):fmt(a/g)+'/'+fmt(b/g)};
+const signed=n=>n<0?' − '+fmt(-n):' + '+fmt(n);
+const point=(x,y)=>'('+fmt(x)+', '+fmt(y)+')';
+const numeric=(n,wrong=[],suffix='')=>{
+ const choices=[n,...wrong];let delta=1;while(new Set(choices.filter(Number.isFinite).map(x=>fmt(x))).size<4){choices.push(n+delta,n-delta);delta++}
+ return [fmt(n)+suffix,...[...new Set(choices.filter(Number.isFinite).map(x=>fmt(x)))].filter(x=>x!==fmt(n)).slice(0,3).map(x=>x+suffix)];
+};
+function q(topic,prompt,choices,hint,steps,diagram=null){
+ if(new Set(choices).size!==4)throw new Error('Duplicate choices: '+prompt);
+ const answer=choices[0],options=shuffle(choices);
+ return {topic,prompt,options,answer,correct:options.indexOf(answer),hint,steps,diagram};
+}
+function nq(topic,prompt,n,wrong,hint,steps,diagram=null,suffix=''){return q(topic,prompt,numeric(n,wrong,suffix),hint,steps,diagram)}
+const SVG='http://www.w3.org/2000/svg';
+const svgWrap=(body,desc)=>'<svg viewBox="0 0 360 240" role="img" aria-label="'+desc+'" xmlns="'+SVG+'"><g font-family="system-ui,sans-serif" font-size="14" text-anchor="middle" fill="#e9f1ff">'+body+'</g></svg>';
+const line=(x1,y1,x2,y2,extra='')=>'<line x1="'+x1+'" y1="'+y1+'" x2="'+x2+'" y2="'+y2+'" stroke="#8fbaff" stroke-width="2.5" '+extra+'/>';
+const label=(x,y,t,extra='')=>'<text x="'+x+'" y="'+y+'" '+extra+'>'+t+'</text>';
+const poly=points=>'<polygon points="'+points.map(p=>p.join(',')).join(' ')+'" fill="#254773" stroke="#8fbaff" stroke-width="2.5" stroke-linejoin="round"/>';
+function angleDiagram(a,b){
+ let A=a*Math.PI/180,B=b*Math.PI/180;
+ let h=1/(1/Math.tan(A)+1/Math.tan(B)),x=h/Math.tan(A),s=Math.min(260,145/h),left=(360-s)/2,base=194,X=left+x*s,Y=base-h*s;
+ return svgWrap(poly([[left,base],[left+s,base],[X,Y]])+label(left+24,base-11,a+'°')+label(left+s-24,base-11,b+'°')+label(X,Y-12,'?°','fill="#ffd49b"'),'Triangle with two given angles and an unknown third angle');
+}
+function rightDiagram(a,b){
+ let s=Math.min(240/a,155/b),w=a*s,h=b*s,x=(360-w)/2,y=193;
+ return svgWrap(poly([[x,y],[x+w,y],[x,y-h]])+'<path d="M '+x+' '+(y-15)+' h 15 v 15" fill="none" stroke="#e9f1ff" stroke-width="1.5"/>'+label(x+w/2,y+22,a)+label(x-17,y-h/2,b)+label(x+w/2+12,y-h/2-12,'?','fill="#ffd49b"'),'Right triangle with legs '+a+' and '+b+' and unknown hypotenuse');
+}
+function similarDiagram(a,b,c){
+ const angle=Math.PI/3,ratio=b/a,scale=Math.min(130/Math.max(b,c*ratio),145/(c*ratio*Math.sin(angle)));
+ const tri=(x,y,base,side,value)=>{let w=base*scale,dx=side*scale*Math.cos(angle),dy=side*scale*Math.sin(angle);return poly([[x,y],[x+w,y],[x+dx,y-dy]])+label(x+w/2,y+18,base)+label(x+dx/2-12,y-dy/2-5,value)};
+ return svgWrap(tri(27,186,a,c,c)+tri(194,186,b,c*ratio,'?'),'Two similar triangles; matching base lengths and a corresponding unknown side');
+}
+function cylinderDiagram(r,h){
+ return svgWrap('<path d="M110 65 L110 170 A70 24 0 0 0 250 170 L250 65" fill="#254773" stroke="#8fbaff" stroke-width="2.5"/><ellipse cx="180" cy="65" rx="70" ry="24" fill="#345889" stroke="#8fbaff" stroke-width="2.5"/>'+line(180,65,250,65,'stroke-dasharray="5 3"')+'<circle cx="180" cy="65" r="3" fill="#ffd49b"/>'+label(216,54,'r = '+r)+line(270,65,270,170)+line(263,65,277,65)+line(263,170,277,170)+label(302,120,'h = '+h),'Cylinder with radius '+r+' and height '+h);
+}
+function coordinateDiagram(points,connect=false){
+ let bound=Math.max(3,...points.flatMap(([x,y])=>[Math.abs(x),Math.abs(y)]))+1,s=92/bound,ox=180,oy=120,X=x=>ox+x*s,Y=y=>oy-y*s;
+ let out='';for(let i=-bound;i<=bound;i++){out+=line(X(i),Y(-bound),X(i),Y(bound),'opacity=".16" stroke-width="1"')+line(X(-bound),Y(i),X(bound),Y(i),'opacity=".16" stroke-width="1"')}
+ out+=line(X(-bound)-8,oy,X(bound)+8,oy)+line(ox,Y(-bound)+8,ox,Y(bound)-8)+label(X(bound)+16,oy+5,'x')+label(ox+12,Y(bound)-6,'y')+label(ox-11,oy+16,'0');
+ if(connect&&points.length===2)out+=line(X(points[0][0]),Y(points[0][1]),X(points[1][0]),Y(points[1][1]),'stroke="#ffd49b"');
+ points.forEach(([x,y],i)=>{out+='<circle cx="'+X(x)+'" cy="'+Y(y)+'" r="5" fill="#ffd49b"/>'+label(X(x)+(x>=0?9:-9),Y(y)-9,point(x,y),'text-anchor="'+(x>=0?'start':'end')+'" font-size="12" fill="#ffd49b"')});
+ return svgWrap(out,'Coordinate plane with given point'+(points.length>1?'s':''));
+}
+function rectangleDiagram(a,b){let s=Math.min(245/a,150/b),w=a*s,h=b*s,x=(360-w)/2,y=(240-h)/2;return svgWrap(poly([[x,y],[x+w,y],[x+w,y+h],[x,y+h]])+label(x+w/2,y-10,a)+label(x+w+17,y+h/2,b),'Rectangle with side lengths '+a+' and '+b)}
+// Each generator produces exactly one question with freshly chosen values, answers, and worked steps.
+const tiers=[
+[
+()=>{let a=rand(2,8),b=rand(3,9),k=rand(2,5),n=a*k;return nq('Ratios',a+' cups of flour make '+b+' servings. How many cups make '+b*k+' servings?',n,[a+k,b*k,a*b],'Find the scale factor.',[b*k+' ÷ '+b+' = '+k+'.','Multiply the original flour by '+k+': '+a+' × '+k+' = '+n+' cups.'])},
+()=>{let p=rand(4,24)*20,d=pick([10,15,20,25,30,35,40]),discount=p*d/100,n=p-discount;return q('Percent','A $'+p+' jacket is discounted '+d+'%. What is its sale price?',numeric(n,[discount,p+d,p+discount]).map(x=>'$'+x),'Find the amount taken off the original price.',[d+'% = '+fmt(d/100)+'.','$'+p+' × '+fmt(d/100)+' = $'+fmt(discount)+' discount.','$'+p+' − $'+fmt(discount)+' = $'+fmt(n)+'.'])},
+()=>{let a=rand(2,15),b=rand(2,9),c=rand(2,8),n=-a-b*c;return nq('Integers','Calculate −'+a+' + '+b+'(−'+c+').',n,[-a+b*c,(-a+b)*-c,a+b*c],'Multiply before adding.',[b+' × (−'+c+') = '+fmt(-b*c)+'.','−'+a+' + ('+fmt(-b*c)+') = '+fmt(n)+'.'])},
+()=>{let a=rand(2,8),b=rand(2,6),c=rand(2,9),d=rand(1,a*b-1),x=a*b-d,z=a*c;return q('Expressions','Simplify '+a+'('+b+'x − '+c+') − '+d+'x.',[x+'x − '+z,(a*b+d)+'x − '+z,x+'x + '+z,x+'x − '+c],'Distribute, then combine like terms.',[a+' × '+b+'x = '+a*b+'x; '+a+' × (−'+c+') = −'+z+'.',a*b+'x − '+z+' − '+d+'x = '+x+'x − '+z+'.'])},
+()=>{let c=rand(1,7),d=rand(2,6),a=c+d,x=rand(2,15),b=rand(1,12),e=d*x-b;return nq('Equations','Solve '+a+'x − '+b+' = '+c+'x'+signed(e)+'.',x,[d*x,x+b,x-d],'Collect x terms on one side and numbers on the other.', ['Subtract '+c+'x: '+d+'x − '+b+' = '+fmt(e)+'.','Add '+b+': '+d+'x = '+d*x+'.','Divide by '+d+': x = '+x+'.'])},
+()=>{let r=rand(30,75),t=rand(2,5),u=t+rand(1,4);return nq('Proportions','A car travels '+r*t+' miles in '+t+' hours. At the same speed, how far in '+u+' hours?',r*u,[r*t,r*u+t,r*(u-t)],'Calculate miles per hour.',[r*t+' ÷ '+t+' = '+r+' miles per hour.',r+' × '+u+' = '+r*u+' miles.'])},
+()=>{let r=rand(2,9),b=rand(2,9);while(r===b)b=rand(2,9);let n=r+b,good=frac(r,n);let choices=[...new Set([good,frac(b,n),frac(r,b),frac(1,n),frac(r,n+1),frac(1,n+2)])].slice(0,4);return q('Probability','A bag has '+r+' red and '+b+' blue marbles. What is the probability of drawing red?',choices,'Divide favorable outcomes by all outcomes.', ['Total marbles = '+r+' + '+b+' = '+n+'.','There are '+r+' red marbles, so P(red) = '+r+'/'+n+' = '+good+'.'])},
+()=>{let a=rand(25,75),b=rand(30,80),c=180-a-b;return nq('Geometry • Angles','A triangle has angles '+a+'° and '+b+'°. Find the third angle.',c,[c+10,c-10,180-a],'Triangle angles sum to 180°.', ['Add the known angles: '+a+' + '+b+' = '+(a+b)+'°.', 'Subtract from 180°: 180 − '+(a+b)+' = '+c+'°.'],angleDiagram(a,b),'°')},
+()=>{let a=rand(2,8),b=rand(1,12),x=rand(2,12),c=a*x+b;return q('Inequalities','Solve '+a+'x + '+b+' < '+c+'.',['x < '+x,'x > '+x,'x < '+(x+1),'x > '+(x+1)],'Subtract the constant, then divide by the positive coefficient.', ['Subtract '+b+': '+a+'x < '+a*x+'.','Divide by '+a+': x < '+x+'. The inequality stays the same.'])},
+()=>{let a=rand(1,7),b=pick([4,5,6,8,9]),c=rand(1,7),d=pick([3,5,6,7,10]);let n=a*d-c*b,D=b*d,good=frac(n,D);let options=[...new Set([good,frac(-n,D),frac(a-c,D),frac(a*d+c*b,D),frac(n+1,D),frac(n-1,D)])].slice(0,4);return q('Rational numbers','Compute '+a+'/'+b+' − '+c+'/'+d+'.',options,'Use a common denominator.', ['Rewrite as '+a*d+'/'+D+' − '+c*b+'/'+D+'.','Subtract the numerators: '+fmt(n)+'/'+D+'.','Simplify: '+good+'.'])}
+],
+[
+()=>{let x=rand(-5,2),y=rand(-5,3),dx=rand(2,4),m=pick([-3,-2,-1,1,2,3]),dy=dx*m;return nq('Slope','Find the slope through '+point(x,y)+' and '+point(x+dx,y+dy)+'.',m,[-m,m+1,dx/dy],'Slope = change in y / change in x.', ['Rise = '+fmt(y+dy)+' − ('+fmt(y)+') = '+fmt(dy)+'.','Run = '+fmt(x+dx)+' − ('+fmt(x)+') = '+dx+'.','Slope = '+fmt(dy)+' ÷ '+dx+' = '+fmt(m)+'.'],coordinateDiagram([[x,y],[x+dx,y+dy]],true))},
+()=>{let a=rand(2,5),p=rand(2,5),b=rand(2,5),c=rand(1,p+b-1),n=p+b-c;return nq('Exponents','Simplify '+a+'^'+p+' × '+a+'^'+b+' ÷ '+a+'^'+c+'.',a**n,[a**(n+1),a**(n-1),a*n],'Add exponents when multiplying; subtract when dividing.', ['Combine powers of '+a+': '+p+' + '+b+' − '+c+' = '+n+'.',a+'^'+n+' = '+a**n+'.'])},
+()=>{let a=rand(2,6),b=rand(2,5),c=rand(1,9),d=rand(1,a*b-1),x=rand(2,12),k=a*b-d,e=k*x-a*c;return nq('Equations','Solve '+a+'('+b+'x − '+c+') = '+d+'x'+signed(e)+'.',x,[x+2,x-1,k*x],'Distribute and combine like terms.', ['Distribute: '+a*b+'x − '+a*c+' = '+d+'x'+signed(e)+'.','Subtract '+d+'x and add '+a*c+': '+k+'x = '+k*x+'.','Divide by '+k+': x = '+x+'.'])},
+()=>{let m=pick([-4,-3,-2,2,3,4]),x=rand(-7,7),b=rand(-8,8),y=m*x+b;return nq('Functions','If y = '+fmt(m)+'x'+signed(b)+', what is y when x = '+fmt(x)+'?',y,[m*x-b,m+x+b,-y],'Substitute the given value of x.', ['y = '+fmt(m)+' × ('+fmt(x)+')'+signed(b)+'.','Multiply, then add: '+fmt(m*x)+signed(b)+' = '+fmt(y)+'.'])},
+()=>{let [a,b,c]=pick([[3,4,5],[5,12,13],[8,15,17],[7,24,25],[9,12,15]]),k=rand(1,5);a*=k;b*=k;c*=k;return nq('Geometry • Pythagoras','A right triangle has legs '+a+' and '+b+'. Find the hypotenuse.',c,[a+b,c+1,c-1],'Use a² + b² = c².', ['c² = '+a+'² + '+b+'² = '+a*a+' + '+b*b+' = '+c*c+'.','c = √'+c*c+' = '+c+'.'],rightDiagram(a,b))},
+()=>{let x=rand(3,18),y=rand(2,15),s=x+y,d=x-y;return nq('Systems','Solve x + y = '+s+' and x − y = '+fmt(d)+'. What is x?',x,[y,s,d],'Add the two equations to eliminate y.', ['Add: 2x = '+s+signed(d)+' = '+2*x+'.','Divide by 2: x = '+x+'.','Check: y = '+s+' − '+x+' = '+y+'.'])},
+()=>{let a=rand(3,15),n=rand(a*a+1,(a+1)*(a+1)-1),range=x=>x+' and '+(x+1);return q('Roots','Between which consecutive integers is √'+n+'?',[range(a),range(a-1),range(a+1),range(a+2)],'Compare the number with nearby perfect squares.', [a+'² = '+a*a+'; '+(a+1)+'² = '+(a+1)*(a+1)+'.',a*a+' < '+n+' < '+(a+1)*(a+1)+', so '+a+' < √'+n+' < '+(a+1)+'.'])},
+()=>{let old=rand(2,12)*20,p=pick([10,15,20,25,30,35,40,50]),gain=old*p/100,n=old+gain;return nq('Percent change','A price rises from $'+old+' to $'+n+'. What is the percentage increase?',p,[gain,p+10,p-5],'Divide the increase by the original price.', ['Increase = $'+n+' − $'+old+' = $'+gain+'.',gain+' ÷ '+old+' × 100 = '+p+'%.'],null,'%')},
+()=>{let m=rand(-6,-2),b=rand(1,9),f=(m,b)=>'y = '+fmt(m)+'x'+signed(b);return q('Linear equations','Which equation has slope '+fmt(m)+' and y-intercept '+b+'?',[f(m,b),f(-m,b),f(b,m),f(m,-b)],'Use slope-intercept form y = mx + b.', ['The slope is m = '+fmt(m)+'. The y-intercept is b = '+b+'.','Substitute into y = mx + b: '+f(m,b)+'.'])},
+()=>{let r=rand(2,8),h=rand(3,15),n=r*r*h;return nq('Geometry • Volume','A cylinder has radius '+r+' and height '+h+'. Find its volume in terms of π.',n,[r*h,2*r*h,r*r+h],'Volume = πr²h.', ['The circular base area is π × '+r+'² = '+r*r+'π.','Multiply by the height: '+r*r+'π × '+h+' = '+n+'π cubic units.'],cylinderDiagram(r,h),'π')}
+],
+[
+()=>{let a=rand(11,99),p=rand(3,7),n=a/10,decimal=(n*10**(-p)).toFixed(p+1),f=(a,p)=>fmt(a)+' × 10^'+fmt(p);return q('Scientific notation','Write '+decimal+' in scientific notation.',[f(n,-p),f(n,1-p),f(n,p),f(n/10,-p)],'Move the decimal until the first factor is between 1 and 10.', ['Move the decimal '+p+' places right to get '+fmt(n)+'.','The original number is less than 1, so the exponent is negative.',f(n,-p)+'.'])},
+()=>{let a=rand(2,5),b=rand(2,4),c=rand(2,4),d=rand(1,b*c-1),p=b*c-d;return nq('Exponents','Simplify ('+a+'^'+b+')^'+c+' ÷ '+a+'^'+d+'.',a**p,[a**(p+1),a**(p-1),a*p],'Multiply the power-of-a-power exponents first.', ['('+a+'^'+b+')^'+c+' = '+a+'^'+b*c+'.','Subtract '+d+' from '+b*c+' to get '+p+'.',a+'^'+p+' = '+a**p+'.'])},
+()=>{let a=rand(2,5),x=rand(3,13),y=rand(2,11),n=a*x+y,d=x-y;return nq('Systems','Solve '+a+'x + y = '+n+' and x − y = '+fmt(d)+'. What is y?',y,[x,y+2,y-1],'Add the equations to eliminate y.', ['Add: '+(a+1)+'x = '+n+signed(d)+' = '+(a+1)*x+'.','Divide by '+(a+1)+': x = '+x+'.','Substitute into x − y = '+fmt(d)+': y = '+x+' − ('+fmt(d)+') = '+y+'.'])},
+()=>{let x=rand(-9,-2),y=rand(2,9);return q('Geometry • Transformations','Reflect '+point(x,y)+' across the y-axis.',[point(-x,y),point(x,-y),point(-x,-y),point(x,y)],'A reflection across the y-axis flips the horizontal coordinate.', ['The x-coordinate changes sign: '+fmt(x)+' → '+fmt(-x)+'.','The y-coordinate remains '+y+'.','The reflected point is '+point(-x,y)+'.'],coordinateDiagram([[x,y]]))},
+()=>{let a=rand(2,7),x=rand(-9,-2),b=rand(2,12),c=-a*x+b;return q('Inequalities','Solve −'+a+'x + '+b+' ≥ '+c+'.',['x ≤ '+fmt(x),'x ≥ '+fmt(x),'x ≤ '+fmt(-x),'x ≥ '+fmt(-x)],'Dividing by a negative number reverses the inequality.', ['Subtract '+b+': −'+a+'x ≥ '+(c-b)+'.','Divide by −'+a+' and reverse the sign: x ≤ '+fmt(x)+'.'])},
+()=>{let x=rand(-5,6),y=rand(-5,6),z=y+rand(1,6),f=(a,b,c,d)=>point(a,b)+', '+point(c,d);return q('Functions','Which set of ordered pairs is NOT a function?',[f(x,y,x,z),f(x,y,x+1,z),f(x,y,x+2,y),f(x-1,z,x,y)],'Every input must have exactly one output.', ['Look at the first coordinate of each pair.','Input '+fmt(x)+' has two different outputs: '+fmt(y)+' and '+fmt(z)+'.','Therefore '+f(x,y,x,z)+' is not a function.'])},
+()=>{let a=rand(2,7)*2,c=rand(2,8)*2,k=pick([1.5,2,2.5,3]),b=a*k,n=c*k;return nq('Geometry • Similarity','Similar triangles have corresponding base lengths '+a+' and '+b+'. Another side of the smaller triangle is '+c+'. Find the corresponding larger side.',n,[c+b-a,c+k,n+2],'Find the ratio of larger to smaller corresponding sides.', ['Scale factor = '+b+' ÷ '+a+' = '+k+'.','Corresponding larger side = '+c+' × '+k+' = '+n+'.'],similarDiagram(a,b,c))},
+()=>{let r=rand(3,8),b=rand(3,10),n=r+b,good=frac(r*(r-1),n*(n-1)),options=[...new Set([good,frac(r*r,n*n),frac(r,n),frac(r*(r-1),n*n),frac(r*(r+1),n*(n-1)),frac(1,n*n)])].slice(0,4);return q('Probability','A bag has '+r+' red and '+b+' blue balls. Draw twice without replacement. What is the probability both are red?',options,'After the first red ball, one fewer red ball and one fewer total ball remain.', ['First red: '+r+'/'+n+'.','Second red, given the first: '+(r-1)+'/'+(n-1)+'.','Multiply: '+r+'/'+n+' × '+(r-1)+'/'+(n-1)+' = '+good+'.'])},
+()=>{let fee=rand(2,8),rate=pick([1.5,2,2.5,3,3.5]),x=rand(4,16),total=fee+rate*x;return nq('Linear models','A taxi charges $'+fee+' plus $'+rate.toFixed(2)+' per mile. What distance costs $'+total.toFixed(2)+'?',x,[x+fee,x-1,total/rate],'Subtract the fixed fee before dividing by the rate.', ['Let m be miles: '+fee+' + '+rate+'m = '+total+'.','Subtract '+fee+': '+rate+'m = '+fmt(total-fee)+'.','Divide by '+rate+': m = '+x+' miles.'])},
+()=>{let a=rand(1,7),b=rand(1,7),x=rand(3,12),n=2*(x-a)+3*(x+b),rhs=frac(n,6);return nq('Challenge','Solve (x − '+a+')/3 + (x + '+b+')/2 = '+rhs+'.',x,[x+1,x-2,n],'Multiply both sides by 6 to clear denominators.', ['2(x − '+a+') + 3(x + '+b+') = '+n+'.','Expand and combine: 5x'+signed(3*b-2*a)+' = '+n+'.','Subtract the constant: 5x = '+5*x+'.','Divide by 5: x = '+x+'.'])}
+]];
+const key='mathquest-history-v1',recentKey='mathquest-recent-v2';
+function load(key,fallback){try{return JSON.parse(localStorage.getItem(key)||'null')??fallback}catch{return fallback}}
+function write(key,value){try{localStorage.setItem(key,JSON.stringify(value))}catch{}}
+const signature=q=>q.prompt.startsWith('Which set of ordered pairs')?q.prompt+' '+q.answer:q.prompt;
+function makeRound(previous=[]){
+ let used=new Set(previous),current=new Set();
+ return tiers.flatMap((tier,level)=>shuffle(tier.map(gen=>{
+  let item,tries=0;do{item=gen();tries++}while((used.has(signature(item))||current.has(signature(item)))&&tries<150);
+  current.add(signature(item));return {...item,level};
+ })));
+}
+const app=document.getElementById('app');let state={mode:'home'};
+const el=(tag,text='',cls='')=>{let e=document.createElement(tag);e.textContent=text;if(cls)e.className=cls;return e};
+const btn=(label,fn,cls='')=>{let b=el('button',label,cls);b.type='button';b.onclick=fn;return b};
+const clear=()=>app.replaceChildren();
+const countCorrect=()=>state.answers.filter(a=>a.correct).length;
+const levels=['Foundation','Explorer','Master'];
+function home(){
+ state.mode='home';clear();app.append(el('h2','Welcome to the Algebra Gateway'),el('p','30 fresh questions each round, across three levels. Unofficial practice for seventh- and eighth-grade math.','muted'));
+ let stats=el('div','','stats');['🟢 Foundation','🔵 Explorer','🟣 Master'].forEach(s=>stats.append(el('div',s)));app.append(stats);
+ app.append(el('p','Practice: hints, live score and worked solutions. Exam: no hints or solutions until the end; the live score can be hidden.','muted'));
+ let controls=el('div','','row actions');controls.append(btn('🎮 Start practice',()=>start(false,true),'primary'),btn('⏱ Start exam simulation',()=>start(true,scoreToggle.checked)));
+ let label=el('label','','row footnote'),scoreToggle=document.createElement('input');scoreToggle.type='checkbox';scoreToggle.checked=true;label.append(scoreToggle,document.createTextNode('Show live score during exam'));app.append(controls,label);
+ let h=load(key,[]);if(h.length){app.append(el('h3','Previous attempts','actions'));h.slice(-5).reverse().forEach(r=>app.append(el('p',r.date+': '+r.correct+'/'+(r.total??30)+' correct ('+r.mode+(r.partial?', ended early':'')+')','muted')))}
+}
+function start(exam,showScore){
+ const qs=makeRound(load(recentKey,[]));write(recentKey,qs.map(signature));
+ state={mode:'play',i:0,answers:[],hint:false,exam,showScore,started:Date.now(),qs,confirmExit:false};question();
+}
+function drawDiagram(q){let d=el('div','','diagram');d.innerHTML=q.diagram;d.append(el('p','Diagram for reference; measurements may not be to scale.','muted'));return d}
+function solution(q){let d=el('div','','solution');d.append(el('h3','Solution steps'));let ol=el('ol');q.steps.forEach(s=>ol.append(el('li',s)));d.append(ol);return d}
+function question(){
+ clear();let {i,qs,exam}=state,q=qs[i],a=state.answers[i];
+ let top=el('div','','row top');top.append(el('div',(exam?'Exam':'Practice')+' • '+(i+1)+' of '+qs.length+(state.showScore?' ('+countCorrect()+' correct)':'') ,'score'),btn('End & return home',()=>{state.confirmExit=true;question()},'exit'));app.append(top);
+ let bar=el('div','','bar'),fill=el('div');fill.style.width=state.answers.length/qs.length*100+'%';bar.append(fill);app.append(bar);
+ if(state.confirmExit){let box=el('div','','exit-confirm');box.append(el('strong','End this session?'),el('p','Your completed answers will be saved as an incomplete attempt.','muted'));let row=el('div','','row');row.append(btn('End session',()=>{if(state.answers.length)saveAttempt(true);home()},'primary'),btn('Keep playing',()=>{state.confirmExit=false;question()}));box.append(row);app.append(box)}
+ const showSteps=!!(a&&!a.correct&&!exam),withSide=!!q.diagram||showSteps;
+ let work=el('div','','workspace'+(withSide?' with-side':'')+(q.diagram?' has-geometry':'')),left=el('div');left.append(el('div',levels[q.level]+' · '+q.topic,'label'),el('div',q.prompt,'question'));
+ q.options.forEach((v,j)=>{let b=btn('ABCD'[j]+'. '+v,()=>choose(j),'option');if(a){b.disabled=true;if(!exam){if(j===q.correct)b.classList.add('good');else if(j===a.choice)b.classList.add('bad')}if(j===a.choice)b.style.fontWeight='bold'}left.append(b)});
+ if(a&&!exam){let status=el('p',a.correct?'✓ Correct!':'✗ Not quite — check the solution steps.',a.correct?'success status':'error status');status.setAttribute('role','status');left.append(status,btn(i===qs.length-1?'Finish mission 🏆':'Next question →',next,'primary'))}
+ else if(!exam){left.append(btn(state.hint?'💡 '+q.hint:'💡 Show hint (reduces XP)',()=>{state.hint=true;question()},'hint'))}
+ work.append(left);
+ if(withSide){let side=el('aside','','side');if(q.diagram)side.append(drawDiagram(q));if(showSteps)side.append(solution(q));work.append(side)}
+ app.append(work);
+}
+function choose(choice){if(state.answers[state.i]||state.confirmExit)return;let q=state.qs[state.i];state.answers.push({choice,correct:choice===q.correct,hint:state.hint});if(state.exam)next();else question()}
+function next(){state.i++;state.hint=false;state.confirmExit=false;state.i>=state.qs.length?finish():question()}
+function saveAttempt(partial){let h=load(key,[]);h.push({date:new Date().toLocaleDateString(),correct:countCorrect(),total:state.answers.length,mode:state.exam?'Exam':'Practice',partial});write(key,h.slice(-30))}
+function finish(){state.mode='result';saveAttempt(false);result()}
+function result(){
+ clear();let correct=countCorrect(),xp=state.answers.reduce((n,a)=>n+(a.correct?(a.hint?5:10):0),0);
+ app.append(el('h2',correct>=26?'🏆 Excellent mission!':correct>=20?'🌟 Strong progress!':'🧭 Keep exploring!'),el('div',correct+'/'+state.qs.length+' correct • '+xp+' XP • '+Math.max(0,Math.round((Date.now()-state.started)/60000))+' minutes','question'),el('p','This is an informal practice result, not an official or validated placement prediction.','muted'));
+ let missed=[...new Set(state.answers.map((a,i)=>a.correct?null:state.qs[i].topic).filter(Boolean))];app.append(el('h3','Topics to review'),el('p',missed.join(' • ')||'None!'));
+ let row=el('div','','row');row.append(btn('Review answers',review),btn('Back to start',home,'primary'));app.append(row)
+}
+function review(){
+ clear();app.append(el('h2','Answer review'),btn('Back to start',home,'exit'));
+ state.answers.forEach((a,i)=>{let q=state.qs[i],d=el('div','','review');d.append(el('strong',(i+1)+'. '+q.topic+' '+(a.correct?'✓':'✗'),a.correct?'success':'error'),el('p',q.prompt),el('p','Your answer: '+q.options[a.choice]),el('p','Correct answer: '+q.answer,'muted'));if(q.diagram)d.append(drawDiagram(q));d.append(solution(q));app.append(d)});
+ app.append(btn('Back to results',result,'primary'),document.createTextNode(' '),btn('Back to start',home))
+}
+home();
+</script>
+</body>
+</html>

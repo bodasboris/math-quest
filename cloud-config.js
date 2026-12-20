@@ -1,6 +1,5 @@
-// Only the public project URL and publishable (anon) key belong here.
-// Never put a service_role or secret key in browser files or this repository.
+// Public Supabase client configuration. Never store service-role or secret keys here.
 window.MATHQUEST_CLOUD = {
-  url: '',
-  publishableKey: ''
+  url: "https://luvbljoreghbrhpvznsv.supabase.co",
+  publishableKey: "sb_publishable_kUIq0ebT-kEoii_HfzrW4Q_GCVeYNc6"
 };

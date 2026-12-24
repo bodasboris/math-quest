@@ -1,4 +1,4 @@
-/* Math Quest V4 — public client. Authentication and permissions are enforced in Supabase. */
+/* Math Quest V5 — public client. Authentication and permissions are enforced in Supabase. */
 const MQCloud=(()=>{
  const cfg=window.MATHQUEST_CLOUD||{},ready=Boolean(cfg.url&&cfg.publishableKey&&window.supabase);
  let db=null,user=null,profile=null,sid=null,queue=[],flushing=false,heartbeatTimer=null,active=0,seq=0,lastTick=0,lastInput=0,viewEpoch=0,explicit=false;
@@ -82,7 +82,7 @@ const MQCloud=(()=>{
   add({table:'mq_attempts',row:{id:state.attemptId,student_id:user.id,session_id:sid,mode:state.drill?'targeted':state.exam?'exam':'practice',question_count:state.qs.length,skill_id:state.drill||null}})
  };
  function recordAnswer(q,choice,raw=null){
-  add({table:'mq_answers',row:{attempt_id:state.attemptId,question_number:state.i+1,skill_id:q.skillId,topic:q.topic,prompt:q.prompt,selected_answer:raw??q.options[choice],correct_answer:q.answer,is_correct:choice===q.correct,hint_used:!!state.hint,response_seconds:Math.min(86400,Math.max(0,Math.round((Date.now()-state.questionStarted)/1000)))}})
+  add({table:'mq_answers',row:{attempt_id:state.attemptId,question_number:state.i+1,skill_id:q.skillId,topic:q.topic+(raw!==null?' · Typed':''),prompt:q.prompt,selected_answer:raw??q.options[choice],correct_answer:q.answer,is_correct:choice===q.correct,hint_used:!!(state.hint||state.scratchHelp),response_seconds:Math.min(86400,Math.max(0,Math.round((Date.now()-state.questionStarted)/1000)))}})
  }
  function finishAttempt(s){if(!state.attemptId||state.savedCloud)return;state.savedCloud=true;add({rpc:'mq_finish_attempt',args:{aid:state.attemptId,final_status:s}})}
  async function allRows(table,filter,order,secondOrder){
@@ -113,7 +113,7 @@ const MQCloud=(()=>{
  function createTable(headers,rows){let wrap=$('div','','table-wrap'),table=$('table'),head=$('thead'),tr=$('tr');headers.forEach(x=>tr.append($('th',x)));head.append(tr);table.append(head);let body=$('tbody');rows.forEach(row=>{let r=$('tr');row.forEach(v=>r.append($('td',String(v))));body.append(r)});table.append(body);wrap.append(table);return wrap}
  function results(attempts,answers){
   let map=new Map();for(let a of answers){if(!map.has(a.attempt_id))map.set(a.attempt_id,[]);map.get(a.attempt_id).push(a)}
-  return attempts.map(a=>{let list=map.get(a.id)||[],n=list.filter(r=>r.is_correct).length,hints=list.filter(r=>r.hint_used).length,p=rate(n,list.length),full=a.status==='completed'&&list.length===a.question_count,exam=a.mode==='exam'&&full;return {...a,displayMode:list.some(x=>x.topic.startsWith('Lesson ·'))?'lesson':a.mode,answered:list.length,correct:n,hints,percent:p,label:!full?(a.status==='in_progress'?'Incomplete / open':'Ended early'):exam?(n>=Math.ceil(a.question_count*.8)?'Pass':'Fail'):'Completed',exam}})
+  return attempts.map(a=>{let list=map.get(a.id)||[],n=list.filter(r=>r.is_correct).length,hints=list.filter(r=>r.hint_used).length,p=rate(n,list.length),full=a.status==='completed'&&list.length===a.question_count,exam=a.mode==='exam'&&full,typedCount=list.filter(x=>x.topic.endsWith(' · Typed')).length;return {...a,displayMode:(list.some(x=>x.topic.startsWith('Lesson ·'))?'lesson':a.mode)+(typedCount?typedCount===list.length?' · typed':' · mixed':'') ,answered:list.length,correct:n,hints,percent:p,label:!full?(a.status==='in_progress'?'Incomplete / open':'Ended early'):exam?(n>=Math.ceil(a.question_count*.8)?'Pass':'Fail'):'Completed',exam}})
  }
  function trend(rows){
   let c=$('div','','trend');let completed=rows.filter(r=>r.status==='completed'&&r.answered===r.question_count&&r.mode!=='targeted').slice(0,12).reverse();
@@ -129,7 +129,7 @@ const MQCloud=(()=>{
   if(!answers.length)planBox.append($('p','Start with a full diagnostic practice round to identify your weak skills.','muted'));
   else if(!weak.length)planBox.append($('p','No recent weak skills flagged. Continue a full round to collect more evidence.','muted'));
   else for(let s of weak){let r=$('div','','plan-item');let detail=$('div');detail.append($('strong',s.name),$('p',s.ind+'/'+s.n+' independent correct recently · Review: '+s.focus,'muted'));r.append(detail);if(!isParent)r.append(action('Learn skill',()=>MQLearn.open(s.id),'primary'),action('Practice 8',()=>start(false,true,s.id)));planBox.append(r)}
-  if(!isParent)planBox.append(action('Browse all 30 lessons',()=>MQLearn.library(skills)));
+  if(!isParent)planBox.append(MQMath.modePicker(),action('Browse all 30 lessons',()=>MQLearn.library(skills)));
   app.append(card('Personalized learning plan',planBox));
   let retention=$('div');let due=skills.filter(s=>s.due).sort((a,b)=>b.age-a.age);
   if(!due.length)retention.append($('p','No mastered skills are due for review. Return after 7 days to check retention.','muted'));
@@ -165,11 +165,12 @@ const MQCloud=(()=>{
   app.append($('p','Choose a diagnostic round, an adaptive lesson, or your personalized learning plan.','muted'));
   let stats=$('div','','stats');['🟢 Foundation','🔵 Explorer','🟣 Master'].forEach(s=>stats.append($('div',s)));app.append(stats);
   let show=$('input');show.type='checkbox';show.checked=true;let label=$('label','','row footnote');label.append(show,document.createTextNode('Show live score during exam'));
-  let row=$('div','','row actions');row.append(action('🎮 Start practice',()=>start(false,true),'primary'),action('⏱ Start exam',()=>start(true,show.checked)),action('🧠 Learning studio',()=>MQLearn.library(),'primary'),action('My progress & learning plan',()=>dashboard()));app.append(row,label,$('p','Your results are saved to your individual account across devices.','footnote'));
+  app.append(MQMath.modePicker());let row=$('div','','home-actions');row.append(action('🎮 Start practice',()=>start(false,true),'primary'),action('⏱ Start exam',()=>start(true,show.checked)),action('🧠 Learning studio',()=>MQLearn.library(),'primary'),action('My progress & learning plan',()=>dashboard()));app.append(row,label,$('p','Your results are saved to your individual account across devices.','footnote'));
   if(queue.length)app.append(action('Retry sync',flush,'exit'));
  }
  function renderSyncBar(){let p=$('p',warning||'Progress syncs automatically.','footnote');p.id='sync-status';app.append(p)}
  return {init,studentHome,startAttempt,recordAnswer,finishAttempt,renderSyncBar,dashboard};
 })();
 MQCloud.init();
+
 

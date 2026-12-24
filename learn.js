@@ -50,12 +50,12 @@ const MQLearn=(()=>{
  function library(skills=[]){
   state.mode='lesson-library';clear();
   app.append(el('div','TRAINING CAMP','label'),el('h2','Learning studio'),el('p','Learn a concept, solve adaptive challenges, then check your understanding without hints.','muted'));
-  let row=el('div','','row');row.append(btn('Back to start',home,'exit'),btn('My learning plan',()=>MQCloud.dashboard(),'primary'));app.append(row);
+  let row=el('div','','row');row.append(btn('Back to start',home,'exit'),btn('My learning plan',()=>MQCloud.dashboard(),'primary'));app.append(row,MQMath.modePicker());
   for(let i=0;i<3;i++){let section=el('section','','dash-card');section.append(el('h3',levels[i]));let grid=el('div','','lesson-grid');SKILLS.filter(s=>s.level===i).forEach(s=>{let b=btn(s.name,()=>open(s.id),'lesson-tile'),stat=skills.find(x=>x.id===s.id);b.append(el('span',stat?.mastered?'Mastered':stat?.n?stat.score+'% independent':s.focus,'muted'));grid.append(b)});section.append(grid);app.append(section)}
  }
  function open(id,review=false){
   skill=find(id);if(!skill)return;checkOnly=!!review;seen=new Set(load('mq-v4-recent:'+id,[]));revealed=0;state.mode='lesson-intro';
-  if(checkOnly){clear();app.append(el('h2','Retention check · '+skill.name),el('p','Try four fresh questions without reviewing the concept first. This checks what you remember independently.','muted'));let row=el('div','','row');row.append(btn('Start check',begin,'primary'),btn('Back to learning plan',()=>MQCloud.dashboard(),'exit'));app.append(row);return}
+  if(checkOnly){clear();app.append(el('h2','Retention check · '+skill.name),el('p','Try four fresh questions without reviewing the concept first. This checks what you remember independently.','muted'));let row=el('div','','row');row.append(btn('Start check',begin,'primary'),btn('Back to learning plan',()=>MQCloud.dashboard(),'exit'));app.append(row,MQMath.modePicker());return}
   example=generate(skill,0,seen);concept();
  }
  function concept(){
@@ -66,17 +66,17 @@ const MQLearn=(()=>{
   if(revealed){let ol=el('ol','','reveal-steps');example.steps.slice(0,revealed).forEach(t=>ol.append(el('li',t)));work.append(ol)}
   if(revealed>=example.steps.length)work.append(el('p','Answer: '+example.answer,'success'));
   let row=el('div','','row');if(revealed<example.steps.length)row.append(btn(revealed?'Reveal next step':'Reveal first step',()=>{revealed++;concept()}));row.append(btn('New example',()=>{example=generate(skill,0,seen);revealed=0;concept()}));work.append(row);app.append(work);
-  let actions=el('div','','row actions');actions.append(btn(checkOnly?'Start retention check':'Start adaptive lesson',begin,'primary'),btn('All lessons',()=>library(),'exit'));if(prereq[skill.id])actions.append(btn('Review prerequisite: '+find(prereq[skill.id]).name,()=>open(prereq[skill.id])));app.append(actions);
+  let actions=el('div','','row actions');actions.append(btn(checkOnly?'Start retention check':'Start adaptive lesson',begin,'primary'),btn('All lessons',()=>library(),'exit'));if(prereq[skill.id])actions.append(btn('Review prerequisite: '+find(prereq[skill.id]).name,()=>open(prereq[skill.id])));app.append(MQMath.modePicker(),actions);
   app.append(el('p',checkOnly?'Four independent questions. No hints during the check.':'10 questions: six adaptive challenges followed by four independent mastery-check questions.','footnote'));
  }
  function begin(){
-  difficulty=0;streak=0;exit=false;state={mode:'play',lesson:true,i:0,answers:[],hint:false,exam:false,showScore:true,started:Date.now(),qs:new Array(checkOnly?4:N),drill:skill.id};prepare();MQCloud.startAttempt();render();
+  difficulty=0;streak=0;exit=false;state={mode:'play',lesson:true,i:0,answers:[],hint:false,exam:false,showScore:true,started:Date.now(),qs:new Array(checkOnly?4:N),drill:skill.id,answerMode:MQMath.mode()};prepare();MQCloud.startAttempt();render();
  }
  function isCheck(){return checkOnly||state.i>=CHECK}
  function prepare(){
   attemptHint=0;let d=isCheck()?1:difficulty;let z=generate(skill,d,seen);
-  z.lessonPhase=isCheck()?'Check':title[d];z.lessonDifficulty=d;
-  state.qs[state.i]=z;state.hint=!isCheck()&&d===0;state.questionStarted=Date.now();
+  if(state.answerMode==='typed')z=MQMath.typedQuestion(z);z.lessonPhase=isCheck()?'Check':title[d];z.lessonDifficulty=d;
+  state.qs[state.i]=z;state.hint=!isCheck()&&d===0;state.scratchHelp=false;state.questionStarted=Date.now();
  }
  function adjust(a){
   if(!a.correct||a.hint){streak=0;difficulty=Math.max(0,difficulty-1);return}
@@ -87,19 +87,16 @@ const MQLearn=(()=>{
  function guidedAdjust(a){if(a.correct){streak++;if(streak>=2){difficulty=1;streak=0}}else streak=0}
  const normalize=s=>s.trim().replace(/[−–]/g,'-').replace(/\s/g,'').replace(/^\$/,'').replace(/[°%π]$/,'');
  function numericAnswer(s){let t=normalize(s);if(!/^[+-]?\d+(?:\.\d+)?(?:\/[+-]?\d+(?:\.\d+)?)?$/.test(t))return NaN;let [n,d='1']=t.split('/');return Number(n)/Number(d)}
- function typed(z){return z.lessonDifficulty===2&&Number.isFinite(numericAnswer(z.answer))}
+ function typed(z){return state.answerMode==='typed'||z.lessonDifficulty===2&&Number.isFinite(numericAnswer(z.answer))}
  function submit(choice,raw=null){
   if(state.answers[state.i]||exit)return;let z=state.qs[state.i],correct=choice===z.correct;
-  MQCloud.recordAnswer({...z,topic:'Lesson · '+z.lessonPhase+' · '+z.topic},choice,raw);let a={choice,correct,hint:state.hint,raw};state.answers.push(a);
+  MQCloud.recordAnswer({...z,topic:'Lesson · '+z.lessonPhase+' · '+z.topic},choice,raw===null?null:correct?z.answer:raw.slice(0,160));let a={choice,correct,hint:!!(state.hint||state.scratchHelp),raw};state.answers.push(a);
   if(!isCheck()){if(z.lessonDifficulty===0)guidedAdjust(a);else adjust(a)}
   render();
  }
  function typedSubmit(z,raw){
   if(!raw.trim())return;
-  const input=numericAnswer(raw),expected=numericAnswer(z.answer);
-  // Normalize equivalent numeric answers for the DB equality constraint.
-  const correct=Number.isFinite(input)&&Math.abs(input-expected)<1e-9;
-  submit(correct?z.correct:-1,correct?z.answer:raw.trim().slice(0,120));
+  const correct=MQMath.matches(z,raw);submit(correct?z.correct:-1,raw.trim().slice(0,160));
  }
  function nextQuestion(){
   if(exit||!state.answers[state.i])return;state.i++;if(state.i>=state.qs.length){MQCloud.finishAttempt('completed');state.mode='result';summary();return}prepare();render();
@@ -109,9 +106,9 @@ const MQLearn=(()=>{
   let top=el('div','','row top');top.append(el('div',skill.name+' · '+(state.i+1)+' of '+state.qs.length+' ('+countCorrect()+' correct)','score'),btn('End & return home',()=>{exit=true;render()},'exit'));app.append(top);
   let bar=el('div','','bar'),fill=el('div');fill.style.width=100*state.answers.length/state.qs.length+'%';bar.append(fill);app.append(bar,el('div',check?'MASTERY CHECK · No hints':phase.toUpperCase()+' · Adaptive practice','label'));
   if(exit){let box=el('div','','exit-confirm');box.append(el('p','End this lesson? Your answered questions will be saved.'));let row=el('div','','row');row.append(btn('End lesson',()=>{MQCloud.finishAttempt('ended_early');home()},'primary'),btn('Keep learning',()=>{exit=false;render()}));box.append(row);app.append(box)}
-  let sideNeeded=z.diagram||a,work=el('div','','workspace'+(sideNeeded?' with-side':'')+(z.diagram?' has-geometry':'')),left=el('div');left.append(el('div',z.prompt,'question'));
+  app.append(el('div',z.prompt,'question'));let sideNeeded=z.diagram||a,work=el('div','','workspace'+(sideNeeded?' with-side':'')+(z.diagram?' has-geometry':'')),left=el('div','','question-main');left.append(MQMath.scratch(z,{check:!check,disabled:!!a||exit}));
   if(z.lessonDifficulty===0&&!check&&!a)left.append(el('p','Try this strategy: '+z.hint,'guide-hint'));
-  if(typed(z)&&!a){let form=el('form','','row typed-answer'),input=el('input');input.type='text';input.inputMode='text';input.placeholder='Enter a number or fraction';input.maxLength=120;input.required=true;input.setAttribute('aria-label','Your answer');let go=el('button','Submit answer','primary');go.type='submit';input.disabled=go.disabled=exit;form.append(input,go);form.onsubmit=e=>{e.preventDefault();typedSubmit(z,input.value)};left.append(el('p','Stretch: solve without answer choices. Enter a number or fraction; omit units.','muted'),form)}
+  if(typed(z)&&!a){left.append(MQMath.answerForm(z,raw=>typedSubmit(z,raw),exit))}
   else if(typed(z)&&a){left.append(el('p','Your answer: '+a.raw),el('p','Correct answer: '+z.answer,'success'))}
   else z.options.forEach((v,j)=>{let b=btn('ABCD'[j]+'. '+v,()=>submit(j),'option');b.disabled=!!a||exit;if(a){if(j===z.correct)b.classList.add('good');else if(j===a.choice)b.classList.add('bad')}left.append(b)});
   if(a){left.append(el('p',a.correct?(a.hint?'✓ Correct with support!':'✓ Correct independently!'):'Not quite — review the steps, then try a new problem.',a.correct?'success':'error'));if(!check&&difficulty!==z.lessonDifficulty)left.append(el('p',difficulty>z.lessonDifficulty?'Level up! Less support on the next challenge.':'Let’s slow down and rebuild the skill.','muted'));let b=btn(state.i===state.qs.length-1?'See lesson results':'Next challenge →',nextQuestion,'primary');b.disabled=exit;left.append(b)}
@@ -126,3 +123,4 @@ const MQLearn=(()=>{
  }
  return {library,open,curriculum,generate,begin,submit,nextQuestion,typedSubmit};
 })();
+

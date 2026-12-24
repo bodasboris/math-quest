@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Math Quest — Algebra Gateway</title>
 <style>
 :root{font-family:system-ui,sans-serif;color:#e9f1ff;background:#101a30;color-scheme:dark}
@@ -10,10 +10,12 @@
 
 .metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:14px;margin:20px 0}.metric{background:#14223a;border:1px solid #405677;border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:7px}.metric strong{font-size:1.15rem}.dash-card{background:#14223a;border:1px solid #405677;border-radius:16px;margin:18px 0;padding:clamp(14px,2vw,20px)}.table-wrap{overflow:auto}table{border-collapse:collapse;width:100%;font-size:.89rem}th,td{padding:10px;text-align:left;border-bottom:1px solid #354867;white-space:nowrap}th{color:#a5c5ff}.trend-bars{display:flex;gap:8px;align-items:end;overflow-x:auto;padding:10px 2px}.trend-col{flex:1;min-width:44px;display:flex;flex-direction:column;gap:6px;align-items:center}.trend-col b{font-size:.9rem}.trend-track{height:125px;width:100%;max-width:60px;background:#263b5b;border-radius:7px;display:flex;align-items:end;overflow:hidden}.trend-fill{background:#52d8a1;width:100%;border-radius:7px 7px 0 0}.trend-col small{color:#b5c5dc}.plan-item{display:flex;justify-content:space-between;align-items:center;gap:12px;border-bottom:1px solid #354867;padding:12px 0}.plan-item p{margin:5px 0;font-size:.9rem}.skill-row{margin-bottom:12px}.skill-row .bar{margin:6px 0 12px}.skill-row .bar div{background:#76a7ff}.login-form{display:grid;gap:14px;max-width:420px;margin:24px auto}.login-form input,select{padding:12px;border-radius:10px;border:1px solid #597398;background:#16243c;color:white;font:inherit}.login-form input:focus-visible,select:focus-visible{outline:2px solid #8fbaff}.login-form .error{margin:0}.login-form .primary{width:100%} @media(max-width:680px){.metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.metric strong{font-size:1rem}.plan-item{flex-wrap:wrap}.skill-row .row{gap:4px}table{font-size:.8rem}}
 .lesson-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px}.lesson-tile{text-align:left;display:flex;flex-direction:column;gap:6px;min-height:83px;font-weight:650}.lesson-tile span{font-size:.83rem;font-weight:400}.teach-card{background:#213b53;border:1px solid #456e81;border-radius:16px;padding:18px;margin:16px 0}.teach-card p{line-height:1.6}.teach-card h3{color:#8debc0}.reveal-steps{line-height:1.7;padding-left:23px}.guide-hint{background:#263f50;border-left:3px solid #52d8a1;border-radius:8px;padding:12px;line-height:1.5}.typed-answer input{min-width:0;flex:1;background:#14223a;border:1px solid #597398;border-radius:10px;padding:12px;color:white;font:inherit}.lesson-grid .lesson-tile:hover{border-color:#8fbaff}.dash-card .diagram{max-width:460px}
+
 </style>
+<link rel="stylesheet" href="mobile.css?v=5">
 </head>
 <body>
-<main><header><h1>🚀 Math Quest</h1><div class="muted">Road to Algebra I • Adaptive learning · V4</div></header><section class="card" id="app"></section></main>
+<main><header><h1>🚀 Math Quest</h1><div class="muted">Road to Algebra I • Adaptive learning · V5</div></header><section class="card" id="app"></section></main>
 <script>
 'use strict';
 const rand=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
@@ -123,7 +125,7 @@ function makeRound(previous=[]){
 const app=document.getElementById('app');let state={mode:'home'};
 const el=(tag,text='',cls='')=>{let e=document.createElement(tag);e.textContent=text;if(cls)e.className=cls;return e};
 const btn=(label,fn,cls='')=>{let b=el('button',label,cls);b.type='button';b.onclick=fn;return b};
-const clear=()=>app.replaceChildren();
+const clear=()=>{if(typeof MQMath!=='undefined')MQMath.stopVoice();app.replaceChildren()};
 const countCorrect=()=>state.answers.filter(a=>a.correct).length;
 const levels=['Foundation','Explorer','Master'];
 function home(){MQCloud.studentHome()}
@@ -131,7 +133,8 @@ function start(exam,showScore,drill=null){
  let qs;
  if(drill){let skill=SKILLS.find(s=>s.id===drill);if(!skill)return;let seen=new Set();qs=[];while(qs.length<8){let z=skill.gen();if(seen.has(signature(z)))continue;seen.add(signature(z));qs.push({...z,level:skill.level,skillId:skill.id})}}
  else{qs=makeRound(load(recentKey,[]));write(recentKey,qs.map(signature))}
- state={mode:'play',i:0,answers:[],hint:false,exam,showScore,started:Date.now(),qs,confirmExit:false,drill};
+ let answerMode=MQMath.mode();if(answerMode==='typed')qs=qs.map(MQMath.typedQuestion);
+ state={mode:'play',i:0,answers:[],hint:false,exam,showScore,started:Date.now(),qs,confirmExit:false,drill,answerMode};
  MQCloud.startAttempt();question();
 }
 function drawDiagram(q){let d=el('div','','diagram');d.innerHTML=q.diagram;d.append(el('p','Diagram for reference; measurements may not be to scale.','muted'));return d}
@@ -142,16 +145,21 @@ function question(){
  let bar=el('div','','bar'),fill=el('div');fill.style.width=state.answers.length/qs.length*100+'%';bar.append(fill);app.append(bar);
  if(state.confirmExit){let box=el('div','','exit-confirm');box.append(el('strong','End this session?'),el('p','Your completed answers will be synced as an incomplete attempt.','muted'));let row=el('div','','row');row.append(btn('End session',()=>{MQCloud.finishAttempt('ended_early');home()},'primary'),btn('Keep playing',()=>{state.confirmExit=false;question()}));box.append(row);app.append(box)}
  const showSteps=!!(a&&!a.correct&&!exam),withSide=!!q.diagram||showSteps;
- let work=el('div','','workspace'+(withSide?' with-side':'')+(q.diagram?' has-geometry':'')),left=el('div');left.append(el('div',levels[q.level]+' · '+q.topic,'label'),el('div',q.prompt,'question'));
- q.options.forEach((v,j)=>{let b=btn('ABCD'[j]+'. '+v,()=>choose(j),'option');if(a){b.disabled=true;if(!exam){if(j===q.correct)b.classList.add('good');else if(j===a.choice)b.classList.add('bad')}if(j===a.choice)b.style.fontWeight='bold'}left.append(b)});
+ app.append(el('div',levels[q.level]+' · '+q.topic,'label'),el('div',q.prompt,'question'));
+ let work=el('div','','workspace'+(withSide?' with-side':'')+(q.diagram?' has-geometry':'')),left=el('div','','question-main');left.append(MQMath.scratch(q,{check:!exam||!!state.examScratch,allowCheck:exam,disabled:!!a||state.confirmExit,onEnable:()=>{state.examScratch=true;question()}}));
+ if(state.answerMode==='typed'){
+  if(a)left.append(el('p','Your answer: '+a.raw),el('p','Correct answer: '+q.answer,a.correct?'success':'error'));
+  else left.append(MQMath.answerForm(q,raw=>submitTyped(q,raw),state.confirmExit));
+ }else q.options.forEach((v,j)=>{let b=btn('ABCD'[j]+'. '+v,()=>choose(j),'option');b.disabled=state.confirmExit;if(a){b.disabled=true;if(!exam){if(j===q.correct)b.classList.add('good');else if(j===a.choice)b.classList.add('bad')}if(j===a.choice)b.style.fontWeight='bold'}left.append(b)});
  if(a&&!exam){let status=el('p',a.correct?'✓ Correct!':'✗ Not quite — check the solution steps.',a.correct?'success status':'error status');status.setAttribute('role','status');left.append(status,btn(i===qs.length-1?'Finish mission 🏆':'Next question →',next,'primary'))}
  else if(!exam){left.append(btn(state.hint?'💡 '+q.hint:'💡 Show hint (reduces XP)',()=>{state.hint=true;question()},'hint'))}
  work.append(left);
  if(withSide){let side=el('aside','','side');if(q.diagram)side.append(drawDiagram(q));if(showSteps)side.append(solution(q));work.append(side)}
  app.append(work);MQCloud.renderSyncBar();
 }
-function choose(choice){if(state.answers[state.i]||state.confirmExit)return;let q=state.qs[state.i];MQCloud.recordAnswer(q,choice);state.answers.push({choice,correct:choice===q.correct,hint:state.hint});if(state.exam)next();else question()}
-function next(){state.i++;state.questionStarted=Date.now();state.hint=false;state.confirmExit=false;state.i>=state.qs.length?finish():question()}
+function submitTyped(q,raw){let ok=MQMath.matches(q,raw);choose(ok?q.correct:-1,raw)}
+function choose(choice,raw=null){if(state.answers[state.i]||state.confirmExit)return;let q=state.qs[state.i],correct=choice===q.correct;MQCloud.recordAnswer(q,choice,raw===null?null:correct?q.answer:raw.slice(0,160));state.answers.push({choice,correct,hint:!!(state.hint||state.scratchHelp),raw});if(state.exam)next();else question()}
+function next(){if(state.confirmExit||!state.answers[state.i])return;state.i++;state.questionStarted=Date.now();state.hint=false;state.scratchHelp=false;state.examScratch=false;state.confirmExit=false;state.i>=state.qs.length?finish():question()}
 function finish(){state.mode='result';MQCloud.finishAttempt('completed');result()}
 function result(){
  clear();let correct=countCorrect(),xp=state.answers.reduce((n,a)=>n+(a.correct?(a.hint?5:10):0),0);
@@ -161,14 +169,16 @@ function result(){
 }
 function review(){
  clear();app.append(el('h2','Answer review'),btn('Back to start',home,'exit'));
- state.answers.forEach((a,i)=>{let q=state.qs[i],d=el('div','','review');d.append(el('strong',(i+1)+'. '+q.topic+' '+(a.correct?'✓':'✗'),a.correct?'success':'error'),el('p',q.prompt),el('p','Your answer: '+q.options[a.choice]),el('p','Correct answer: '+q.answer,'muted'));if(q.diagram)d.append(drawDiagram(q));d.append(solution(q));app.append(d)});
+ state.answers.forEach((a,i)=>{let q=state.qs[i],d=el('div','','review');d.append(el('strong',(i+1)+'. '+q.topic+' '+(a.correct?'✓':'✗'),a.correct?'success':'error'),el('p',q.prompt),el('p','Your answer: '+(a.raw??q.options[a.choice])),el('p','Correct answer: '+q.answer,'muted'));if(q.diagram)d.append(drawDiagram(q));d.append(solution(q));app.append(d)});
  app.append(btn('Back to results',result,'primary'),document.createTextNode(' '),btn('Back to start',home))
 }
 </script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.js"></script>
 <script src="cloud-config.js"></script>
-<script src="learn.js?v=4"></script>
-<script src="cloud.js?v=4"></script>
+<script src="math.js?v=5"></script>
+<script src="learn.js?v=5"></script>
+<script src="cloud.js?v=5"></script>
 </body>
 </html>
+
 
